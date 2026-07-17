@@ -77,27 +77,6 @@ def main():
     else:
         pd.DataFrame().to_csv(outdir / "external_overlap_sensitivity_chemprop_delta.csv", index=False)
 
-    # Markdown summary.
-    lines = ["# External exact-overlap sensitivity summary", ""]
-    lines.append("This analysis compares the primary external validation, which removes exact canonical-SMILES overlap with the ChEMBL training set, with a stricter sensitivity analysis that removes exact overlap with all ChEMBL-derived records for the corresponding target (train, validation and test/all_data).")
-    lines.append("")
-    if not prep.empty:
-        cols = [c for c in ["target", "overlap_removal", "status", "input_records", "prepared_records", "positives", "negatives", "exact_overlap_removed", "exact_train_overlap_removed"] if c in prep.columns]
-        lines.append("## Preparation status")
-        lines.append(prep[cols].to_markdown(index=False))
-        lines.append("")
-    else:
-        lines.append("No external-validation preparation records were available. Provide BindingDB/PubChem curated records or rerun with RUN_BINDINGDB_FETCH=1.")
-        lines.append("")
-    if not chemprop.empty:
-        cols = [c for c in ["target", "model", "overlap_removal", "n", "positives", "negatives", "prevalence", "auroc", "auprc", "normalized_auprc", "mcc"] if c in chemprop.columns]
-        lines.append("## Chemprop external-validation metrics")
-        lines.append(chemprop[cols].to_markdown(index=False))
-        lines.append("")
-    else:
-        lines.append("No Chemprop external-validation metrics were available.")
-        lines.append("")
-    (outdir / "EXTERNAL_OVERLAP_SENSITIVITY_SUMMARY.md").write_text("\n".join(lines))
     print(f"Wrote {outdir}")
 
 

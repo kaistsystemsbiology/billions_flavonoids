@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import logging
 import sqlite3
@@ -57,14 +56,6 @@ def setup_logging(verbose: bool = True) -> None:
 def ensure_dir(path: Path) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     return path
-
-
-def sha256_file(path: Path, block_size: int = 1024 * 1024) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for block in iter(lambda: fh.read(block_size), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 def write_targets_table(outdir: Path) -> Path:
@@ -397,65 +388,6 @@ def _to_markdown_or_string(df: pd.DataFrame, index: bool = False) -> str:
     except ImportError:
         return df.to_string(index=index)
 
-def write_report(
-    outdir: Path,
-    source_description: str,
-    logs_df: pd.DataFrame,
-    audit_df: pd.DataFrame,
-    comparison_df: Optional[pd.DataFrame],
-    activity_types: Sequence[str],
-    smiles_dedup_rule: str,
-) -> Path:
-    n_targets = len(TARGETS)
-    matched = None
-    if comparison_df is not None and len(comparison_df):
-        matched = int((comparison_df["status"] == "matched").sum())
-        total = len(comparison_df)
-    else:
-        total = None
-
-    lines = []
-    lines.append("# ChEMBL 11-target data-curation reproduction report\n")
-    lines.append(f"Source used: `{source_description}`\n")
-    lines.append(f"Targets: {', '.join(TARGETS.keys())}\n")
-    lines.append(f"Activity types used: `{','.join(activity_types)}`\n")
-    lines.append(f"SMILES deduplication rule: `{smiles_dedup_rule}`\n")
-    lines.append("\n## Reproduction status\n")
-    if matched is not None:
-        lines.append(f"Matched files against reference: {matched}/{total}.\n")
-        if matched != total:
-            lines.append("Some generated files differ from the reference. Inspect `reproduction_comparison_against_reference.csv`.\n")
-        else:
-            lines.append("All generated `all_data/train/val/test` files matched the reference set-wise.\n")
-    else:
-        lines.append("No reference directory was provided; generated datasets were not compared against deposited splits.\n")
-
-    lines.append("\n## Dataset audit summary\n")
-    show_cols = ["target", "n_after_smiles_dedup", "n_active_total", "n_inactive_total", "train_n", "val_n", "test_n", "test_positive_prevalence_or_pr_baseline"]
-    lines.append(_to_markdown_or_string(logs_df[show_cols], index=False))
-    lines.append("\n\n## Notes\n")
-    lines.append("- The default settings intentionally reproduce the original deposited datasets. They include `Km` because the original SQL query did. For a stricter sensitivity analysis, rerun with `--activity-types IC50,EC50,Ki,Kd`.\n")
-    lines.append("- The full raw ChEMBL export requires the local ChEMBL 35 SQLite database. If only `chembl_smis_pic50_processed.csv` is available, the target datasets can be reproduced, but the upstream SQL extraction cannot be independently rerun in the current environment.\n")
-
-    report_file = ensure_dir(outdir / "reports") / "data_curation_report.md"
-    report_file.write_text("".join(lines), encoding="utf-8")
-    return report_file
-
-
-def write_manifest(outdir: Path) -> Path:
-    rows = []
-    for path in sorted(outdir.rglob("*")):
-        if path.is_file():
-            rows.append({
-                "relative_path": str(path.relative_to(outdir)),
-                "size_bytes": path.stat().st_size,
-                "sha256": sha256_file(path),
-            })
-    manifest = outdir / "MANIFEST_SHA256.csv"
-    pd.DataFrame(rows).to_csv(manifest, index=False)
-    return manifest
-
-
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Reproduce ChEMBL 35 11-target data curation and splits.")
     parser.add_argument("--chembl-sqlite", type=Path, default=None, help="Optional local ChEMBL 35 SQLite database path.")
@@ -522,18 +454,12 @@ def main() -> None:
         comparison_df.to_csv(comparison_file, index=False)
         LOGGER.info("Wrote reproduction comparison: %s", comparison_file)
 
-    report_file = write_report(outdir, source_description, logs_df, audit_df, comparison_df, activity_types, args.smiles_dedup_rule)
-    LOGGER.info("Wrote markdown report: %s", report_file)
-
-    manifest = write_manifest(outdir)
-    LOGGER.info("Wrote SHA256 manifest: %s", manifest)
 
     print("\nDone.")
     print(f"Output directory: {outdir}")
     if comparison_df is not None:
         n_matched = int((comparison_df["status"] == "matched").sum())
         print(f"Reference comparison: {n_matched}/{len(comparison_df)} files matched set-wise")
-    print(f"Report: {report_file}")
 
 
 if __name__ == "__main__":
