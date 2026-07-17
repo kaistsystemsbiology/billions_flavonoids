@@ -1,0 +1,6 @@
+target,status,input_records,prepared_records,positives,negatives,overlap_set,exact_overlap_removed,exact_train_overlap_removed
+AR,ok,2446,998,735,263,all,1448,0
+EGFR,ok,12802,7307,5604,1703,all,5495,0
+COX2,ok,4062,1377,393,984,all,2685,0
+MAOB,ok,4332,1932,643,1289,all,2400,0
+AChE,ok,5095,2232,718,1514,all,2863,0

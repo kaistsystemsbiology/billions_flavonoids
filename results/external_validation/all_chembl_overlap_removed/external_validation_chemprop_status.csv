@@ -1,0 +1,6 @@
+target,status,n,positives,negatives,n_seed_models
+AR,ok,998,735,263,3
+EGFR,ok,7307,5604,1703,3
+COX2,ok,1377,393,984,3
+MAOB,ok,1932,643,1289,3
+AChE,ok,2232,718,1514,3

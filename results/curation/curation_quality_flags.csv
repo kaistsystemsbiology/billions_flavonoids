@@ -1,0 +1,12 @@
+target_name,n_total,n_IC50,n_EC50,n_Ki,n_Kd,n_Km_or_other,non_primary_types,recommended_action
+EGFR,6397,6043,26,232,95,1,Km,Exclude Km/other records and retrain or report sensitivity analysis; current deposited splits are preserved for exact reproduction of original models.
+ESR1,2812,1943,495,350,24,0,,No non-primary activity types in deposited all_data.
+AKT1,2651,2536,3,51,61,0,,No non-primary activity types in deposited all_data.
+AR,1795,982,144,663,6,0,,No non-primary activity types in deposited all_data.
+DPP4,3799,3317,1,470,5,6,Km,Exclude Km/other records and retrain or report sensitivity analysis; current deposited splits are preserved for exact reproduction of original models.
+PPARA,1245,407,748,79,11,0,,No non-primary activity types in deposited all_data.
+AChE,3972,3559,8,342,58,5,Km,Exclude Km/other records and retrain or report sensitivity analysis; current deposited splits are preserved for exact reproduction of original models.
+MAOB,3035,2739,0,286,2,8,Km,Exclude Km/other records and retrain or report sensitivity analysis; current deposited splits are preserved for exact reproduction of original models.
+COX2,2867,2845,0,14,7,1,Km,Exclude Km/other records and retrain or report sensitivity analysis; current deposited splits are preserved for exact reproduction of original models.
+HSP90AA1,1216,906,11,87,212,0,,No non-primary activity types in deposited all_data.
+ADRB1,607,258,39,246,64,0,,No non-primary activity types in deposited all_data.

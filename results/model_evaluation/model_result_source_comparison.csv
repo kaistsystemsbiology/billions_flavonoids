@@ -1,0 +1,12 @@
+target,training_summary_prc_auc,single_task_recomputed_auprc,training_summary_auc,single_task_recomputed_auroc,training_summary_mcc,single_task_recomputed_mcc,recommended_submission_source,reason
+EGFR,0.981671,0.9890413128608516,0.78902,0.9006625696178221,0.218604,0.5362004971937421,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+ESR1,0.984944,0.9856621563152232,0.935606,0.9484813084112148,0.814262,0.7271268224296268,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+AKT1,0.995853,0.9803958102288608,0.967667,0.8419452887537994,0.765232,0.4115209626726453,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+AR,0.994671,0.9964928813354624,0.93456,0.9527959331880902,0.486743,0.4609772228646444,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+DPP4,0.988476,0.9962562104763512,0.924374,0.9337733272644516,0.740188,0.727371822001554,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+PPARA,0.974563,0.9601505103588984,0.901108,0.8589690721649486,0.572527,0.5120252061177513,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+AChE,0.91499,0.9586740554120684,0.848161,0.8877438351122561,0.61625,0.5444664781115932,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+MAOB,0.875937,0.8564416585062715,0.780222,0.841039755351682,0.40039,0.5362603576963861,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+COX2,0.908643,0.9033271756073766,0.716255,0.8016083963742928,0.334209,0.4979132938667353,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+HSP90AA1,0.99327,0.963902472145781,0.941237,0.7315436241610738,0.613758,0.1810263894885913,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means
+ADRB1,0.992666,0.9870619034192012,0.933219,0.957516339869281,0.672987,0.4354767905623961,single_task_checkpoint_recomputed,matches model checkpoints and reproduces all_targets_predictions.csv ensemble means

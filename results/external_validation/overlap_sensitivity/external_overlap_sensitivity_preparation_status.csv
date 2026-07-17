@@ -1,0 +1,11 @@
+target,status,input_records,prepared_records,positives,negatives,overlap_set,exact_overlap_removed,exact_train_overlap_removed,overlap_removal
+AR,ok,2446,1266,984,282,train,1180,1180,training_set_exact_overlap_removed
+EGFR,ok,12802,8352,6583,1769,train,4450,4450,training_set_exact_overlap_removed
+COX2,ok,4062,2043,929,1114,train,2019,2019,training_set_exact_overlap_removed
+MAOB,ok,4332,2411,934,1477,train,1921,1921,training_set_exact_overlap_removed
+AChE,ok,5095,2886,1198,1688,train,2209,2209,training_set_exact_overlap_removed
+AR,ok,2446,998,735,263,all,1448,0,all_chembl_exact_overlap_removed
+EGFR,ok,12802,7307,5604,1703,all,5495,0,all_chembl_exact_overlap_removed
+COX2,ok,4062,1377,393,984,all,2685,0,all_chembl_exact_overlap_removed
+MAOB,ok,4332,1932,643,1289,all,2400,0,all_chembl_exact_overlap_removed
+AChE,ok,5095,2232,718,1514,all,2863,0,all_chembl_exact_overlap_removed
