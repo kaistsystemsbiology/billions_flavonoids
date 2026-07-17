@@ -1,0 +1,12 @@
+target_name,chembl_id,uniprot_id,protein_name
+EGFR,CHEMBL203,P00533,Epidermal growth factor receptor
+ESR1,CHEMBL206,P03372,Estrogen receptor alpha
+AKT1,CHEMBL4282,P31749,RAC-alpha serine/threonine-protein kinase
+AR,CHEMBL1871,P10275,Androgen receptor
+DPP4,CHEMBL284,P27487,Dipeptidyl peptidase 4
+PPARA,CHEMBL239,Q07869,Peroxisome proliferator-activated receptor alpha
+AChE,CHEMBL220,P22303,Acetylcholinesterase
+MAOB,CHEMBL2039,P27338,Monoamine oxidase B
+COX2,CHEMBL230,P35354,Prostaglandin G/H synthase 2
+HSP90AA1,CHEMBL3880,P07900,Heat shock protein HSP 90-alpha
+ADRB1,CHEMBL213,P08588,Beta-1 adrenergic receptor

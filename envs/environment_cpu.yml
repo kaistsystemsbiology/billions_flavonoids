@@ -1,0 +1,21 @@
+name: flavonoid-ai
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8
+  - pip>=23
+  - pandas>=1.5
+  - numpy>=1.23
+  - scipy>=1.9
+  - scikit-learn>=1.2
+  - matplotlib>=3.6
+  - rdkit>=2022.09
+  - libstdcxx-ng>=12
+  - libgcc-ng>=12
+  - joblib>=1.2
+  - tqdm>=4.64
+  - openpyxl>=3.1
+  - tabulate>=0.9
+# Torch and Chemprop are installed by scripts/environment/setup_environment.sh.
+# Keeping them out of the conda solve avoids slow or hanging environment resolution.

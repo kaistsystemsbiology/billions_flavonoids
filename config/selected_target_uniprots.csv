@@ -1,0 +1,6 @@
+target,uniprot_id,preferred_external_source,selected_compound
+AR,P10275,BindingDB,"7,3′-dimethylorobol"
+EGFR,P00533,BindingDB,rhynchosin
+COX2,P35354,BindingDB,"4′,7-dimethoxyflavonol"
+MAOB,P27338,BindingDB,"4′,7-dimethoxyisoflavone"
+AChE,P22303,BindingDB,"7-methyldihydroflavonol"
