@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.log
+*.tar.gz
+*.zip
+.DS_Store
+chemprop_temp/
+*_tmp/
+*_temp/

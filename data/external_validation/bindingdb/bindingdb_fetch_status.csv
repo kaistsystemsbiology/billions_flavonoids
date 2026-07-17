@@ -1,0 +1,6 @@
+target,uniprot_id,status,parsed_records,labelled_records,url
+AR,P10275,ok,5936,4193,https://bindingdb.org/rest/getLigandsByUniprots?uniprot=P10275&cutoff=10000000&response=application%2Fjson
+EGFR,P00533,ok,30633,24345,https://bindingdb.org/rest/getLigandsByUniprots?uniprot=P00533&cutoff=10000000&response=application%2Fjson
+COX2,P35354,ok,7751,5733,https://bindingdb.org/rest/getLigandsByUniprots?uniprot=P35354&cutoff=10000000&response=application%2Fjson
+MAOB,P27338,ok,8971,6397,https://bindingdb.org/rest/getLigandsByUniprots?uniprot=P27338&cutoff=10000000&response=application%2Fjson
+AChE,P22303,ok,9249,6960,https://bindingdb.org/rest/getLigandsByUniprots?uniprot=P22303&cutoff=10000000&response=application%2Fjson
