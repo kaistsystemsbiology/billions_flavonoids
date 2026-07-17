@@ -1,0 +1,9 @@
+metric,value
+targets,11
+flavonoids,1146
+compound_target_scores,12606
+chemprop_seed_models_per_target,3
+external_validation_targets,5
+initial_model_nominations,5
+biochemical_validation_targets,2
+baseline_control_model_target_combinations,55

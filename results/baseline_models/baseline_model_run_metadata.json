@@ -1,0 +1,31 @@
+{
+  "targets": [
+    "EGFR",
+    "ESR1",
+    "AKT1",
+    "AR",
+    "DPP4",
+    "PPARA",
+    "AChE",
+    "MAOB",
+    "COX2",
+    "HSP90AA1",
+    "ADRB1"
+  ],
+  "fingerprint_config": {
+    "radius": 2,
+    "n_bits": 2048
+  },
+  "models": [
+    "Dummy_prevalence",
+    "MorganFP_LogisticRegression_balanced",
+    "MorganFP_RandomForest_balanced",
+    "MorganFP_LinearSVM_SGD_balanced",
+    "LabelShuffled_LogisticRegression"
+  ],
+  "random_seed": 0,
+  "bootstrap_iterations": 200,
+  "rf_n_estimators": 100,
+  "top_k": 20,
+  "saved_models": true
+}

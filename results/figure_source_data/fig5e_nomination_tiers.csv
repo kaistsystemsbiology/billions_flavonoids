@@ -1,0 +1,6 @@
+target,compound_index,compound_name,rank_within_target,chemprop_mean_score,chemprop_sd,max_tanimoto_to_training_set,similarity_bin,exact_match_to_training_set,support_tier,strict_external_n,strict_external_auroc,strict_external_normalized_auprc,delta_normalized_auprc_all_minus_train,biochemical_assay_selected,experimentally_tested,boundary_case
+MAOB,848,"4′,7-dimethoxyisoflavone",1,0.9367245,0.01715421,0.5909090909090909,0.50-0.70,False,1,1932,0.8712143788752056,0.6389234978383973,-0.0025580132724988,True,True,False
+AChE,251,7-methyldihydroflavonol,1,0.8562426,0.12126803,0.3469387755102041,0.30-0.50,False,1,2232,0.863401198838694,0.5786440345002616,-0.0656489254371835,True,True,False
+AR,606,"7,3′-dimethylorobol",2,0.91516227,0.066917986,0.3214285714285714,0.30-0.50,False,2,998,0.8770802617624996,0.7796585486426889,-0.0381398260464169,False,False,False
+EGFR,479,rhynchosin,2,0.9724927,0.021673933,0.2888888888888888,<0.30,False,2,7307,0.7184967808833804,0.4949882014945999,-0.0423528838803658,False,False,False
+COX2,864,"4′,7-dimethoxyflavonol",2,0.77819926,0.024709253,0.38,0.30-0.50,False,3,1377,0.5372913175696643,0.0598907215082944,-0.2588640226833247,False,False,True

@@ -1,0 +1,9 @@
+{
+  "definition": "flavonoid-like if broad flavonoid-core SMARTS match OR max Morgan Tanimoto similarity to the 1,146-flavonoid library is above threshold",
+  "similarity_threshold": 0.5,
+  "min_class_count": 5,
+  "fingerprint_radius": 2,
+  "fingerprint_n_bits": 2048,
+  "random_seed": 0,
+  "rf_n_estimators": 50
+}

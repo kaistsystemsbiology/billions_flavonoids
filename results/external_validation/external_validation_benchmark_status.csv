@@ -1,0 +1,6 @@
+target,status,n,positives,negatives,invalid_smiles
+AR,ok,1266,984,282,0
+EGFR,ok,8352,6583,1769,0
+COX2,ok,2043,929,1114,0
+MAOB,ok,2411,934,1477,0
+AChE,ok,2886,1198,1688,0

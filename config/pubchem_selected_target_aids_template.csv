@@ -1,0 +1,6 @@
+target,uniprot_id,aid,activity_type_column,activity_value_nm_column,outcome_column,notes
+EGFR,P00533,REPLACE_WITH_AID,IC50,IC50_nm,Activity Outcome,provide target-specific PubChem BioAssay AID and column mapping
+AR,P10275,REPLACE_WITH_AID,IC50,IC50_nm,Activity Outcome,provide target-specific PubChem BioAssay AID and column mapping
+COX2,P35354,REPLACE_WITH_AID,IC50,IC50_nm,Activity Outcome,provide target-specific PubChem BioAssay AID and column mapping
+MAOB,P27338,REPLACE_WITH_AID,IC50,IC50_nm,Activity Outcome,provide target-specific PubChem BioAssay AID and column mapping
+AChE,P22303,REPLACE_WITH_AID,IC50,IC50_nm,Activity Outcome,provide target-specific PubChem BioAssay AID and column mapping

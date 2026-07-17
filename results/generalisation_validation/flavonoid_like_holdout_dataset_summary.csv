@@ -1,0 +1,12 @@
+target,all_n,holdout_n,holdout_pos,holdout_neg,holdout_prevalence,train_pool_n,train_pool_pos,train_pool_neg,status
+EGFR,6397,31,25,6,0.8064516129032258,6366,5732,634,ok
+ESR1,2812,62,53,9,0.8548387096774194,2750,2372,378,ok
+AKT1,2651,3,0,3,0.0,2648,2463,185,insufficient_holdout_or_training_classes
+AR,1795,11,10,1,0.9090909090909091,1784,1691,93,insufficient_holdout_or_training_classes
+DPP4,3799,26,8,18,0.3076923076923077,3773,3544,229,ok
+PPARA,1245,9,5,4,0.5555555555555556,1236,1053,183,insufficient_holdout_or_training_classes
+AChE,3972,187,133,54,0.7112299465240641,3785,2738,1047,ok
+MAOB,3035,287,210,77,0.7317073170731707,2748,1795,953,ok
+COX2,2867,38,21,17,0.5526315789473685,2829,2241,588,ok
+HSP90AA1,1216,1,1,0,1.0,1215,1098,117,insufficient_holdout_or_training_classes
+ADRB1,607,4,0,4,0.0,603,506,97,insufficient_holdout_or_training_classes

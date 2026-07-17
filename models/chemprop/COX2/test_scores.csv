@@ -1,0 +1,2 @@
+Task,Mean prc-auc,Standard deviation prc-auc,Fold 0 prc-auc,Mean auc,Standard deviation auc,Fold 0 auc,Mean accuracy,Standard deviation accuracy,Fold 0 accuracy,Mean f1,Standard deviation f1,Fold 0 f1,Mean mcc,Standard deviation mcc,Fold 0 mcc
+label,0.9022386886282731,0.0,0.9022386886282731,0.8016083963742928,0.0,0.8016083963742928,0.8391608391608392,0.0,0.8391608391608392,0.9025423728813561,0.0,0.9025423728813561,0.49791329386673533,0.0,0.49791329386673533

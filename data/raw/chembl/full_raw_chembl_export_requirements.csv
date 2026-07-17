@@ -1,0 +1,7 @@
+item,status,action
+Full ChEMBL raw export with standard_value/standard_units/standard_relation/assay_chembl_id/document_chembl_id,NOT PRESENT in current uploaded zip,Regenerate with scripts/data_curation/export_chembl35_activity_records.py or deposit frozen export from original workflow.
+Prestandardized ChEMBL extraction used in current package,PRESENT as data/raw/chembl/chembl_11targets_extracted_prestandardized.csv,Can reproduce target-level curation summary and train/val/test file deposition; not sufficient for full unit/relation audit.
+Curated train/val/test splits for 11 manuscript targets,PRESENT,Deposited under data/processed/target_datasets/<target>.
+"1,146 flavonoid SMILES inference table",PRESENT,Deposited under data/inference/flavonoids_1146_smiles.csv.
+Trained Chemprop weights for 11 manuscript targets,PRESENT,Deposited under models/chemprop/<target>/fold_0/model_0-2/model.pt.
+Seed-wise predictions and prioritisation table,PRESENT if generated previous package files are used,Deposited under data/inference/; regenerate with scripts/model_evaluation/predict_flavonoid_library.py.
