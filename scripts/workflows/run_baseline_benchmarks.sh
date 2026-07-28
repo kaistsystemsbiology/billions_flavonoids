@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ensure conda-provided libstdc++ is found before the system copy on older Linux systems.
-if [[ -n "${CONDA_PREFIX:-}" ]]; then
+if [[ -n "${CONDA_PREFIX:-}" && -d "${CONDA_PREFIX}/lib" ]]; then
   export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib:${LD_LIBRARY_PATH:-}"
 fi
 
-# CPU-only benchmark against simple molecular classifiers.
-# The deposited artifact uses 20 random-forest trees for a lightweight,
-# deterministic reproducibility run. Increase --rf-n-estimators to 100 or 500
-# for a more computationally intensive sensitivity analysis.
+RF_N_ESTIMATORS="${RF_N_ESTIMATORS:-100}"
+BOOTSTRAP_ITERATIONS="${BOOTSTRAP_ITERATIONS:-200}"
+
 python scripts/model_training/train_baseline_models.py \
   --data-dir data/processed/chembl_target_datasets \
   --targets-file config/manuscript_targets.txt \
@@ -18,7 +16,12 @@ python scripts/model_training/train_baseline_models.py \
   --radius 2 \
   --n-bits 2048 \
   --random-seed 0 \
-  --bootstrap-iterations 0 \
+  --bootstrap-iterations "$BOOTSTRAP_ITERATIONS" \
   --top-k 20 \
-  --rf-n-estimators 20 \
+  --rf-n-estimators "$RF_N_ESTIMATORS" \
+  --models \
+    Dummy_prevalence \
+    MorganFP_LogisticRegression_balanced \
+    MorganFP_RandomForest_balanced \
+    MorganFP_LinearSVM_SGD_balanced \
   --save-models
