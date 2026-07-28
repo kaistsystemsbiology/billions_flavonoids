@@ -2,7 +2,7 @@
 
 ## Procedure
 
-Note: This source code was developed in Linux and tested with Python 3.8.
+Note: This source code was developed in Linux and tested with Python 3.8, PyTorch 1.13.1 and Chemprop 1.6.1.
 
 ### Clone the repository
 
@@ -13,37 +13,32 @@ cd billions_flavonoids
 
 ### Create and activate the environment
 
+CPU:
+
 ```bash
-conda env create -f envs/environment_cpu.yml
+bash scripts/environment/setup_environment.sh --cpu
 conda activate flavonoid-ai
 ```
 
-For GPU execution, use `envs/environment_gpu.yml` and set `DEVICE=cuda` where applicable.
+GPU:
+
+```bash
+bash scripts/environment/setup_environment.sh --gpu
+conda activate flavonoid-ai-gpu
+```
 
 ## Example
 
-### Reproduce the full workflow
+### Reproduce checkpoint based inference and downstream analyses
 
 ```bash
 bash scripts/workflows/run_full_reproduction.sh
 ```
 
-### Reproduce individual steps
+### Run additional validation analyses
 
 ```bash
-bash scripts/workflows/run_reproduce_curation.sh
-bash scripts/workflows/run_model_evaluation.sh
-bash scripts/workflows/run_reproduce_inference.sh
 bash scripts/workflows/run_generalisation_validation.sh
 DEVICE=cpu bash scripts/workflows/run_external_validation.sh
 DEVICE=cpu bash scripts/workflows/run_external_overlap_sensitivity.sh
 ```
-
-To fetch BindingDB records before external validation, use:
-
-```bash
-RUN_BINDINGDB_FETCH=1 DEVICE=cpu bash scripts/workflows/run_external_validation.sh
-RUN_BINDINGDB_FETCH=1 DEVICE=cpu bash scripts/workflows/run_external_overlap_sensitivity.sh
-```
-
-ChEMBL and BindingDB records are used for research reproducibility under the terms of the original data providers.
