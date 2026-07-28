@@ -197,7 +197,7 @@ FV_0195,pinostrobin,COc1cc(O)c2c(c1)O[C@H](c1ccccc1)CC2=O
 FV_0196,7-hydroxyflavanone,O=C1CC(c2ccccc2)Oc2cc(O)ccc21
 FV_0197,"2-phenyl-3,4-dihydro-2H-chromene-4,5,7-triol",Oc1cc(O)c2c(c1)OC(c1ccccc1)CC2O
 FV_0198,dihydronorwogonin,O=C1CC(c2ccccc2)Oc2c(O)c(O)cc(O)c21
-FV_0199,"2,5,7-trihydroxy-3-phenylchroman-4-one",C=C(/C=C\C)C1C(=O)c2c(O)cc(O)cc2OC1O
+FV_0199,"2,5,7-trihydroxy-3-phenylchroman-4-one",O=C1c2c(O)cc(O)cc2OC(O)C1c1ccccc1
 FV_0200,"5,7-dihydroxyisoflavone",O=c1c(-c2ccccc2)coc2cc(O)cc(O)c12
 FV_0201,galangin,O=c1c(O)c(-c2ccccc2)oc2cc(O)cc(O)c12
 FV_0202,baicalein,O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12
