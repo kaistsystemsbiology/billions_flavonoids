@@ -197,7 +197,7 @@ COc1cc(O)c2c(c1)O[C@H](c1ccccc1)CC2=O
 O=C1CC(c2ccccc2)Oc2cc(O)ccc21
 Oc1cc(O)c2c(c1)OC(c1ccccc1)CC2O
 O=C1CC(c2ccccc2)Oc2c(O)c(O)cc(O)c21
-C=C(/C=C\C)C1C(=O)c2c(O)cc(O)cc2OC1O
+O=C1c2c(O)cc(O)cc2OC(O)C1c1ccccc1
 O=c1c(-c2ccccc2)coc2cc(O)cc(O)c12
 O=c1c(O)c(-c2ccccc2)oc2cc(O)cc(O)c12
 O=c1cc(-c2ccccc2)oc2cc(O)c(O)c(O)c12
