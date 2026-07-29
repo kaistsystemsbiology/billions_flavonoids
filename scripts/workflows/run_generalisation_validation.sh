@@ -22,7 +22,7 @@ echo "[3/3] Running flavonoid-like holdout validation using fingerprint baseline
 python scripts/model_evaluation/flavonoid_like_holdout_validation.py \
   --similarity-threshold 0.50 \
   --min-class-count 5 \
-  --rf-n-estimators 50 \
+  --rf-n-estimators 80 \
   --save-models
 
 echo "Done. See results/generalisation_validation/."

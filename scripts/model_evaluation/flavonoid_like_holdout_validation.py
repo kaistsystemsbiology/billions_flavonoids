@@ -10,12 +10,12 @@ import joblib
 import numpy as np
 import pandas as pd
 from rdkit import Chem, DataStructs
-from rdkit.Chem import rdFingerprintGenerator, Scaffolds
+from rdkit.Chem import AllChem, Scaffolds
 from rdkit.Chem.Scaffolds import MurckoScaffold
-from scipy.sparse import csr_matrix
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression, SGDClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
 from sklearn.metrics import (
     accuracy_score, average_precision_score, balanced_accuracy_score,
     f1_score, matthews_corrcoef, roc_auc_score,
@@ -58,29 +58,26 @@ def smiles_to_mol(smiles: str):
         return None
 
 
-def fingerprint_matrix(smiles: Iterable[str], generator, n_bits: int) -> Tuple[csr_matrix, List[int]]:
-    row_idx, col_idx, invalid = [], [], []
-    smiles = list(smiles)
+def fingerprint_matrix(smiles: Iterable[str], generator, n_bits: int):
+    arrays, invalid = [], []
     for i, smi in enumerate(smiles):
         mol = smiles_to_mol(smi)
         if mol is None:
             invalid.append(i)
+            arrays.append(np.zeros(n_bits, dtype=np.int8))
             continue
-        fp = generator.GetFingerprint(mol)
-        bits = list(fp.GetOnBits())
-        row_idx.extend([i] * len(bits))
-        col_idx.extend(bits)
-    X = csr_matrix((np.ones(len(row_idx), dtype=np.int8), (row_idx, col_idx)), shape=(len(smiles), n_bits), dtype=np.int8)
-    return X, invalid
+        fp = AllChem.GetMorganFingerprintAsBitVect(mol, 2, nBits=n_bits)
+        arr = np.zeros(n_bits, dtype=np.int8)
+        DataStructs.ConvertToNumpyArray(fp, arr)
+        arrays.append(arr)
+    return np.vstack(arrays), invalid
 
 
-def score_model(model, X) -> np.ndarray:
+def score_model(model, X):
     if hasattr(model, "predict_proba"):
-        return model.predict_proba(X)[:, 1]
+        return np.asarray(model.predict_proba(X)[:, 1], dtype=float), 0.5
     if hasattr(model, "decision_function"):
-        x = np.asarray(model.decision_function(X), dtype=float)
-        x = np.clip(x, -50, 50)
-        return 1 / (1 + np.exp(-x))
+        return np.asarray(model.decision_function(X), dtype=float), 0.0
     raise ValueError(f"Cannot score model type {type(model)}")
 
 
@@ -126,20 +123,20 @@ def calculate_metrics(y_true: np.ndarray, scores: np.ndarray, k: int = 20, thres
     return out
 
 
-def build_flavonoid_reference(flavonoid_file: Path, generator):
+def build_flavonoid_reference(flavonoid_file: Path, radius: int, n_bits: int):
     flav = pd.read_csv(flavonoid_file)
     fps, names, smiles = [], [], []
     for _, row in flav.iterrows():
         mol = smiles_to_mol(row["canonical_smiles"])
         if mol is None:
             continue
-        fps.append(generator.GetFingerprint(mol))
+        fps.append(AllChem.GetMorganFingerprintAsBitVect(mol, radius, nBits=n_bits))
         names.append(row.get("compound_name", row.get("compound_id", "")))
         smiles.append(row["canonical_smiles"])
     return fps, names, smiles
 
 
-def flavonoid_like_annotations(df: pd.DataFrame, flav_fps, flav_names, flav_smiles, generator, threshold: float) -> pd.DataFrame:
+def flavonoid_like_annotations(df: pd.DataFrame, flav_fps, flav_names, flav_smiles, radius: int, n_bits: int, threshold: float) -> pd.DataFrame:
     patterns = {name: Chem.MolFromSmarts(smarts) for name, smarts in FLAVONOID_CORE_SMARTS.items()}
     rows = []
     for smi in df["smiles"]:
@@ -154,7 +151,7 @@ def flavonoid_like_annotations(df: pd.DataFrame, flav_fps, flav_names, flav_smil
             })
             continue
         smarts_hits = [name for name, patt in patterns.items() if patt is not None and mol.HasSubstructMatch(patt)]
-        fp = generator.GetFingerprint(mol)
+        fp = AllChem.GetMorganFingerprintAsBitVect(mol, radius, nBits=n_bits)
         sims = DataStructs.BulkTanimotoSimilarity(fp, flav_fps)
         if sims:
             idx = int(np.argmax(sims))
@@ -197,10 +194,26 @@ def scaffold_train_val_split(df: pd.DataFrame, val_size: float, seed: int):
 
 def build_models(seed: int, rf_n_estimators: int):
     return {
-        "Dummy_prevalence": DummyClassifier(strategy="prior", random_state=seed),
-        "MorganFP_LogisticRegression_balanced": LogisticRegression(max_iter=3000, class_weight="balanced", solver="liblinear", random_state=seed),
-        "MorganFP_RandomForest_balanced": RandomForestClassifier(n_estimators=rf_n_estimators, max_depth=30, class_weight="balanced_subsample", random_state=seed, n_jobs=1),
-        "MorganFP_LinearSVM_SGD_balanced": SGDClassifier(loss="hinge", class_weight="balanced", max_iter=1000, tol=1e-3, random_state=seed),
+        "Dummy_prevalence": DummyClassifier(strategy="prior"),
+        "MorganFP_LogisticRegression_balanced": LogisticRegression(
+            max_iter=2000,
+            class_weight="balanced",
+            solver="liblinear",
+            random_state=seed,
+        ),
+        "MorganFP_RandomForest_balanced": RandomForestClassifier(
+            n_estimators=rf_n_estimators,
+            class_weight="balanced_subsample",
+            random_state=seed,
+            n_jobs=1,
+            min_samples_leaf=1,
+        ),
+        "MorganFP_LinearSVM_balanced": LinearSVC(
+            class_weight="balanced",
+            random_state=seed,
+            max_iter=10000,
+            dual=True,
+        ),
     }
 
 
@@ -217,7 +230,7 @@ def main():
     ap.add_argument("--n-bits", type=int, default=2048)
     ap.add_argument("--val-size", type=float, default=0.10)
     ap.add_argument("--random-seed", type=int, default=0)
-    ap.add_argument("--rf-n-estimators", type=int, default=100)
+    ap.add_argument("--rf-n-estimators", type=int, default=80)
     ap.add_argument("--top-k", type=int, default=20)
     ap.add_argument("--save-models", action="store_true")
     args = ap.parse_args()
@@ -225,14 +238,14 @@ def main():
     targets = read_targets(args.targets_file)
     outdir = Path(args.outdir); outdir.mkdir(parents=True, exist_ok=True)
     models_dir = Path(args.models_dir); models_dir.mkdir(parents=True, exist_ok=True)
-    generator = rdFingerprintGenerator.GetMorganGenerator(radius=args.radius, fpSize=args.n_bits)
-    flav_fps, flav_names, flav_smiles = build_flavonoid_reference(Path(args.flavonoids), generator)
+    generator = None
+    flav_fps, flav_names, flav_smiles = build_flavonoid_reference(Path(args.flavonoids), args.radius, args.n_bits)
 
     annotation_tables, metrics_rows, prediction_rows, summary_rows = [], [], [], []
     for target in targets:
         print(f"[flavonoid-holdout] {target}")
         all_df = pd.read_csv(Path(args.data_dir) / target / "all_data.csv").reset_index(drop=True)
-        ann = flavonoid_like_annotations(all_df, flav_fps, flav_names, flav_smiles, generator, args.similarity_threshold)
+        ann = flavonoid_like_annotations(all_df, flav_fps, flav_names, flav_smiles, args.radius, args.n_bits, args.similarity_threshold)
         annotated = pd.concat([all_df, ann], axis=1)
         annotated.insert(0, "row_index", np.arange(len(annotated)))
         annotated.insert(0, "target", target)
@@ -269,8 +282,8 @@ def main():
         # Standard models.
         for model_name, model in model_defs.items():
             model.fit(X_train, y_train)
-            scores = score_model(model, X_holdout)
-            m = calculate_metrics(y_holdout, scores, k=args.top_k)
+            scores, threshold = score_model(model, X_holdout)
+            m = calculate_metrics(y_holdout, scores, k=args.top_k, threshold=threshold)
             m.update({
                 "target": target,
                 "model": model_name,
@@ -295,10 +308,10 @@ def main():
         # Label-shuffled logistic-regression negative control.
         rng = np.random.default_rng(args.random_seed)
         shuffled_y = y_train.copy(); rng.shuffle(shuffled_y)
-        shuffled_model = LogisticRegression(max_iter=3000, class_weight="balanced", solver="liblinear", random_state=args.random_seed)
+        shuffled_model = LogisticRegression(max_iter=2000, class_weight="balanced", solver="liblinear", random_state=args.random_seed + 1)
         shuffled_model.fit(X_train, shuffled_y)
-        scores = score_model(shuffled_model, X_holdout)
-        m = calculate_metrics(y_holdout, scores, k=args.top_k)
+        scores, threshold = score_model(shuffled_model, X_holdout)
+        m = calculate_metrics(y_holdout, scores, k=args.top_k, threshold=threshold)
         m.update({
             "target": target,
             "model": "LabelShuffled_LogisticRegression",
@@ -322,6 +335,20 @@ def main():
 
     annotation_out = outdir / "flavonoid_like_compound_annotations.csv"
     pd.concat(annotation_tables, ignore_index=True).to_csv(annotation_out, index=False)
+
+    annotation_bytes = annotation_out.read_bytes()
+    cleaned_annotation_lines = []
+    for physical_line in annotation_bytes.splitlines(keepends=True):
+        if physical_line.endswith(b'\r\n'):
+            body, ending = physical_line[:-2], b'\r\n'
+        elif physical_line.endswith(b'\n'):
+            body, ending = physical_line[:-1], b'\n'
+        elif physical_line.endswith(b'\r'):
+            body, ending = physical_line[:-1], b'\r'
+        else:
+            body, ending = physical_line, b''
+        cleaned_annotation_lines.append(body.rstrip(b' \t') + ending)
+    annotation_out.write_bytes(b''.join(cleaned_annotation_lines))
     summary_out = outdir / "flavonoid_like_holdout_dataset_summary.csv"
     pd.DataFrame(summary_rows).to_csv(summary_out, index=False)
     metrics_out = outdir / "flavonoid_like_holdout_metrics.csv"

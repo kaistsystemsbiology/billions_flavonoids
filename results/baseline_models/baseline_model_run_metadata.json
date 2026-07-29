@@ -20,12 +20,19 @@
     "Dummy_prevalence",
     "MorganFP_LogisticRegression_balanced",
     "MorganFP_RandomForest_balanced",
-    "MorganFP_LinearSVM_SGD_balanced",
+    "MorganFP_LinearSVM_balanced",
     "LabelShuffled_LogisticRegression"
   ],
   "random_seed": 0,
-  "bootstrap_iterations": 200,
-  "rf_n_estimators": 100,
+  "bootstrap_iterations": 0,
+  "rf_n_estimators": 80,
   "top_k": 20,
-  "saved_models": true
+  "saved_models": true,
+  "logistic_regression_max_iter": 2000,
+  "random_forest_min_samples_leaf": 1,
+  "linear_svc_max_iter": 10000,
+  "linear_svc_score_type": "raw decision_function",
+  "linear_svc_threshold": 0.0,
+  "label_shuffle_seed": 0,
+  "label_shuffled_model_random_state": 1
 }

@@ -40,15 +40,15 @@ python scripts/external_validation/prepare_external_validation_dataset.py \
 # Optional step: retrain fingerprint baseline models in the current Python/scikit-learn
 # environment before external validation. This avoids joblib version warnings when
 # moving the repository between systems. Set RETRAIN_BASELINES=1 to enable.
-if [[ "${RETRAIN_BASELINES:-0}" == "1" ]]; then
+if [[ "${RETRAIN_BASELINES:-1}" == "1" ]]; then
   echo "[external] Retraining fingerprint baseline models in the current environment..."
   python scripts/model_training/train_baseline_models.py \
     --data-dir data/processed/chembl_target_datasets \
     --targets-file config/manuscript_targets.txt \
     --output-dir results/baseline_models \
     --models-dir models/baselines \
-    --rf-n-estimators "${RF_N_ESTIMATORS:-100}" \
-    --bootstrap-iterations "${BOOTSTRAP_ITERATIONS:-200}" \
+    --rf-n-estimators "${RF_N_ESTIMATORS:-80}" \
+    --bootstrap-iterations "${BOOTSTRAP_ITERATIONS:-0}" \
     --top-k 20 \
     --save-models
 else

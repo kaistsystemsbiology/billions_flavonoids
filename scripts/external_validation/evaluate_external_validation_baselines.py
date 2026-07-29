@@ -17,7 +17,7 @@ BASELINE_MODEL_FILES = {
     "Dummy_prevalence": "Dummy_prevalence.joblib",
     "MorganFP_LogisticRegression_balanced": "MorganFP_LogisticRegression_balanced.joblib",
     "MorganFP_RandomForest_balanced": "MorganFP_RandomForest_balanced.joblib",
-    "MorganFP_LinearSVM_SGD_balanced": "MorganFP_LinearSVM_SGD_balanced.joblib",
+    "MorganFP_LinearSVM_balanced": "MorganFP_LinearSVM_balanced.joblib",
     "LabelShuffled_LogisticRegression": "LabelShuffled_LogisticRegression.joblib",
 }
 
@@ -85,17 +85,12 @@ def score_model(model, X):
     if hasattr(model, "predict_proba"):
         proba = model.predict_proba(X)
         classes = getattr(model, "classes_", None)
-        if classes is not None and 1 in list(classes):
-            class_index = list(classes).index(1)
-        else:
-            class_index = 1 if proba.shape[1] > 1 else 0
-        return np.asarray(proba[:, class_index], dtype=float)
+        class_index = list(classes).index(1) if classes is not None and 1 in list(classes) else (1 if proba.shape[1] > 1 else 0)
+        return np.asarray(proba[:, class_index], dtype=float), 0.5
     if hasattr(model, "decision_function"):
-        z = np.asarray(model.decision_function(X), dtype=float)
-        z = np.clip(z, -50, 50)
-        return 1.0 / (1.0 + np.exp(-z))
+        return np.asarray(model.decision_function(X), dtype=float), 0.0
     if hasattr(model, "predict"):
-        return np.asarray(model.predict(X), dtype=float)
+        return np.asarray(model.predict(X), dtype=float), 0.5
     raise ValueError(f"Cannot score model object of type {type(model)} after unwrapping")
 
 
@@ -172,8 +167,8 @@ def main():
             if not mpath.exists():
                 continue
             model = joblib.load(mpath)
-            scores = score_model(model, X)
-            m = metrics(y, scores, k=args.top_k)
+            scores, threshold = score_model(model, X)
+            m = metrics(y, scores, k=args.top_k, threshold=threshold)
             m.update({"target": target, "model": model_name, "external_source": ";".join(sorted(map(str, sub.get("source", pd.Series(["external"])).dropna().unique())))})
             metric_rows.append(m)
             tmp = sub[["source", "target", "canonical_smiles", "pActivity", "label"]].copy()

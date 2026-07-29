@@ -5,5 +5,5 @@
   "fingerprint_radius": 2,
   "fingerprint_n_bits": 2048,
   "random_seed": 0,
-  "rf_n_estimators": 50
+  "rf_n_estimators": 80
 }
