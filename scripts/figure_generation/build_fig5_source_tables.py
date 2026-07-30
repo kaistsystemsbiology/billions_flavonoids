@@ -26,27 +26,6 @@ SIMILARITY_DISPLAY = {
 }
 
 
-def read_targets(path: Path):
-    if path.suffix.lower() == ".csv":
-        dataframe = pd.read_csv(path)
-        for column in ["target", "target_name", "name"]:
-            if column in dataframe.columns:
-                return [
-                    str(value)
-                    for value in dataframe[column].dropna().tolist()
-                ]
-        return [
-            str(value)
-            for value in dataframe.iloc[:, 0].dropna().tolist()
-        ]
-
-    return [
-        line.strip()
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-
-
 def normalise_similarity_bin(value):
     return (
         str(value).strip()
@@ -72,53 +51,6 @@ def parse_bool(value):
     return str(value).strip().lower() in {
         "1", "true", "yes", "y"
     }
-
-
-def build_fig5a(args, benchmark, annotations, prioritisation):
-    targets = read_targets(Path(args.targets_file))
-    flavonoids = pd.read_csv(args.flavonoids)
-
-    checkpoints = list(
-        Path(args.chemprop_models_dir).glob("**/model.pt")
-    )
-
-    if len(checkpoints) % len(targets) != 0:
-        raise ValueError(
-            "Chemprop checkpoint count is not divisible by target count."
-        )
-
-    baseline_rows = benchmark[
-        ~benchmark["model"].eq("Chemprop_MPNN")
-    ]
-
-    rows = [
-        ("targets", len(targets)),
-        ("flavonoids", len(flavonoids)),
-        ("compound_target_scores", len(prioritisation)),
-        (
-            "chemprop_seed_models_per_target",
-            len(checkpoints) // len(targets),
-        ),
-        (
-            "external_validation_targets",
-            annotations["target"].nunique(),
-        ),
-        ("initial_model_nominations", len(annotations)),
-        (
-            "biochemical_validation_targets",
-            int(
-                annotations[
-                    "biochemical_assay_selected"
-                ].map(parse_bool).sum()
-            ),
-        ),
-        (
-            "baseline_control_model_target_combinations",
-            len(baseline_rows),
-        ),
-    ]
-
-    return pd.DataFrame(rows, columns=["metric", "value"])
 
 
 def build_fig5b(benchmark):
@@ -483,21 +415,6 @@ def main():
         default="config/fig5_nomination_annotations.csv",
     )
     parser.add_argument(
-        "--targets-file",
-        default="config/manuscript_targets.txt",
-    )
-    parser.add_argument(
-        "--flavonoids",
-        default=(
-            "data/inference/"
-            "flavonoid_library_1146_smiles.csv"
-        ),
-    )
-    parser.add_argument(
-        "--chemprop-models-dir",
-        default="models/chemprop",
-    )
-    parser.add_argument(
         "--outdir",
         default="results/figure_source_data_reproduced",
     )
@@ -514,13 +431,6 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
 
     outputs = {
-        "fig5a_workflow_counts.csv":
-            build_fig5a(
-                args,
-                benchmark,
-                annotations,
-                prioritisation,
-            ),
         "fig5b_class_balance_benchmark.csv":
             build_fig5b(benchmark),
         "fig5c_similarity_stratified.csv":

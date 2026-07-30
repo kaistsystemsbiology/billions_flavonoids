@@ -6,7 +6,6 @@ from pandas.testing import assert_frame_equal
 
 
 FILES = [
-    "fig5a_workflow_counts.csv",
     "fig5b_class_balance_benchmark.csv",
     "fig5c_similarity_stratified.csv",
     "fig5d_bindingdb_external_validation.csv",
