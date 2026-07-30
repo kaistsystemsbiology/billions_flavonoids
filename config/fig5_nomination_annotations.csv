@@ -1,0 +1,6 @@
+order,compound_id,target,compound_display,support_tier,strict_external_support,biochemical_assay_selected,experimentally_tested,boundary_case
+1,FV_0848,MAOB,"4′,7-dimethoxyisoflavone",1,True,True,True,False
+2,FV_0251,AChE,7-methyldihydroflavonol,1,True,True,True,False
+3,FV_0606,AR,"7,3′-dimethylorobol",2,True,False,False,False
+4,FV_0479,EGFR,Rhynchosin,2,True,False,False,False
+5,FV_0864,COX2,"4′,7-dimethoxyflavonol",3,False,False,False,True

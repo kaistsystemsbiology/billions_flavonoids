@@ -45,7 +45,15 @@ TARGETS: Dict[str, Dict[str, str]] = {
     "ADRB1": {"chembl_id": "CHEMBL213", "uniprot_id": "P08588", "protein_name": "Beta-1 adrenergic receptor"},
 }
 
-OUTPUT_COLUMNS = ["smiles", "label", "pActivity", "standard_type", "standard_inchi_key"]
+OUTPUT_COLUMNS = [
+    "target_name",
+    "target_chembl_id",
+    "smiles",
+    "label",
+    "pActivity",
+    "standard_type",
+    "standard_inchi_key",
+]
 
 
 def setup_logging(verbose: bool = True) -> None:
@@ -297,6 +305,8 @@ def build_target_datasets(
 
         output_df = deduped[["canonical_smiles", "label", "pActivity", "standard_type", "standard_inchi_key"]].copy()
         output_df = output_df.rename(columns={"canonical_smiles": "smiles"})
+        output_df.insert(0, "target_chembl_id", chembl_id)
+        output_df.insert(0, "target_name", target_name)
         output_df = output_df[OUTPUT_COLUMNS]
 
         train_df, val_df, test_df = scaffold_split(output_df, seed=seed)
@@ -340,41 +350,206 @@ def build_target_datasets(
     return logs_df, audit_df
 
 
-def row_set(df: pd.DataFrame, cols: Sequence[str]) -> set:
-    normalized = df[list(cols)].copy()
-    if "pActivity" in normalized.columns:
-        normalized["pActivity"] = pd.to_numeric(normalized["pActivity"], errors="coerce").round(10)
-    return set(map(tuple, normalized.to_numpy()))
+def _normalise_for_comparison(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+
+    if "pActivity" in out.columns:
+        out["pActivity"] = pd.to_numeric(
+            out["pActivity"],
+            errors="coerce",
+        ).round(10)
+
+    if "label" in out.columns:
+        out["label"] = pd.to_numeric(
+            out["label"],
+            errors="coerce",
+        ).astype("Int64")
+
+    return out
 
 
-def compare_against_reference(generated_dir: Path, reference_dir: Path) -> pd.DataFrame:
+def _row_hash_counts(df: pd.DataFrame):
+    from collections import Counter
+
+    normalised = _normalise_for_comparison(df)
+    hashes = pd.util.hash_pandas_object(
+        normalised,
+        index=False,
+    ).astype("uint64")
+
+    return Counter(int(value) for value in hashes)
+
+
+def compare_against_reference(
+    generated_dir: Path,
+    reference_dir: Path,
+) -> pd.DataFrame:
     rows = []
+
     for target in TARGETS:
         for split in ["all_data", "train", "val", "test"]:
-            gen_file = generated_dir / "target_datasets" / target / f"{split}.csv"
-            ref_file = reference_dir / target / f"{split}.csv"
-            if not gen_file.exists() or not ref_file.exists():
-                rows.append({"target": target, "split": split, "status": "missing_file", "generated_file": str(gen_file), "reference_file": str(ref_file)})
-                continue
-            gen = pd.read_csv(gen_file)
-            ref = pd.read_csv(ref_file)
-            common_cols = [c for c in ref.columns if c in gen.columns]
-            gen_set = row_set(gen, common_cols)
-            ref_set = row_set(ref, common_cols)
-            rows.append({
+            generated_file = (
+                generated_dir
+                / "target_datasets"
+                / target
+                / f"{split}.csv"
+            )
+            reference_file = (
+                reference_dir
+                / target
+                / f"{split}.csv"
+            )
+
+            base = {
                 "target": target,
                 "split": split,
-                "status": "matched" if gen_set == ref_set else "different",
-                "generated_rows": len(gen),
-                "reference_rows": len(ref),
-                "common_rows_setwise": len(gen_set & ref_set),
-                "generated_only_rows": len(gen_set - ref_set),
-                "reference_only_rows": len(ref_set - gen_set),
-                "same_shape": gen.shape == ref.shape,
-                "same_columns": list(gen.columns) == list(ref.columns),
-            })
-    return pd.DataFrame(rows)
+                "generated_file": str(generated_file),
+                "reference_file": str(reference_file),
+            }
 
+            if not generated_file.exists() or not reference_file.exists():
+                rows.append(
+                    {
+                        **base,
+                        "status": "missing_file",
+                        "generated_rows": None,
+                        "reference_rows": None,
+                        "generated_columns": None,
+                        "reference_columns": None,
+                        "same_shape": False,
+                        "same_columns": False,
+                        "same_order": False,
+                        "same_content": False,
+                        "common_rows_multiset": 0,
+                        "generated_only_rows": None,
+                        "reference_only_rows": None,
+                    }
+                )
+                continue
+
+            generated = pd.read_csv(generated_file)
+            reference = pd.read_csv(reference_file)
+
+            same_columns = (
+                list(generated.columns)
+                == list(reference.columns)
+            )
+            same_shape = generated.shape == reference.shape
+
+            generated_normalised = _normalise_for_comparison(generated)
+            reference_normalised = _normalise_for_comparison(reference)
+
+            same_order = False
+            same_content = False
+
+            if same_columns and same_shape:
+                try:
+                    pd.testing.assert_frame_equal(
+                        generated_normalised.reset_index(drop=True),
+                        reference_normalised.reset_index(drop=True),
+                        check_dtype=False,
+                        rtol=0,
+                        atol=1e-10,
+                    )
+                    same_order = True
+                except AssertionError:
+                    same_order = False
+
+                sort_columns = list(reference.columns)
+
+                generated_sorted = (
+                    generated_normalised
+                    .sort_values(
+                        sort_columns,
+                        kind="mergesort",
+                        na_position="last",
+                    )
+                    .reset_index(drop=True)
+                )
+                reference_sorted = (
+                    reference_normalised
+                    .sort_values(
+                        sort_columns,
+                        kind="mergesort",
+                        na_position="last",
+                    )
+                    .reset_index(drop=True)
+                )
+
+                try:
+                    pd.testing.assert_frame_equal(
+                        generated_sorted,
+                        reference_sorted,
+                        check_dtype=False,
+                        rtol=0,
+                        atol=1e-10,
+                    )
+                    same_content = True
+                except AssertionError:
+                    same_content = False
+
+            generated_counts = _row_hash_counts(generated)
+            reference_counts = _row_hash_counts(reference)
+
+            common_rows = sum(
+                min(
+                    generated_counts[key],
+                    reference_counts.get(key, 0),
+                )
+                for key in generated_counts
+            )
+
+            generated_only = sum(
+                max(
+                    count - reference_counts.get(key, 0),
+                    0,
+                )
+                for key, count in generated_counts.items()
+            )
+
+            reference_only = sum(
+                max(
+                    count - generated_counts.get(key, 0),
+                    0,
+                )
+                for key, count in reference_counts.items()
+            )
+
+            if (
+                same_columns
+                and same_shape
+                and same_content
+                and same_order
+            ):
+                status = "matched"
+            elif not same_columns:
+                status = "schema_mismatch"
+            elif not same_shape:
+                status = "shape_mismatch"
+            elif not same_content:
+                status = "content_mismatch"
+            else:
+                status = "order_mismatch"
+
+            rows.append(
+                {
+                    **base,
+                    "status": status,
+                    "generated_rows": len(generated),
+                    "reference_rows": len(reference),
+                    "generated_columns": "|".join(generated.columns),
+                    "reference_columns": "|".join(reference.columns),
+                    "same_shape": same_shape,
+                    "same_columns": same_columns,
+                    "same_order": same_order,
+                    "same_content": same_content,
+                    "common_rows_multiset": common_rows,
+                    "generated_only_rows": generated_only,
+                    "reference_only_rows": reference_only,
+                }
+            )
+
+    return pd.DataFrame(rows)
 
 
 def _to_markdown_or_string(df: pd.DataFrame, index: bool = False) -> str:
@@ -463,9 +638,9 @@ def main() -> None:
         )
 
         print(
-            f"Core-record comparison: "
+            f"Strict table comparison: "
             f"{n_matched}/{len(comparison_df)} "
-            f"files matched set-wise"
+            f"files matched in schema, dimensions, row order and records"
         )
 
         failures = comparison_df[
