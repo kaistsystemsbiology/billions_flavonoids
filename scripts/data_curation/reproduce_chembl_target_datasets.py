@@ -458,8 +458,37 @@ def main() -> None:
     print("\nDone.")
     print(f"Output directory: {outdir}")
     if comparison_df is not None:
-        n_matched = int((comparison_df["status"] == "matched").sum())
-        print(f"Reference comparison: {n_matched}/{len(comparison_df)} files matched set-wise")
+        n_matched = int(
+            (comparison_df["status"] == "matched").sum()
+        )
+
+        print(
+            f"Core-record comparison: "
+            f"{n_matched}/{len(comparison_df)} "
+            f"files matched set-wise"
+        )
+
+        failures = comparison_df[
+            comparison_df["status"] != "matched"
+        ]
+
+        if not failures.empty:
+            print(
+                failures[
+                    [
+                        "target",
+                        "split",
+                        "status",
+                        "generated_only_rows",
+                        "reference_only_rows",
+                    ]
+                ].to_string(index=False)
+            )
+
+            raise SystemExit(
+                "Curation reproduction failed: "
+                "one or more core record sets differ."
+            )
 
 
 if __name__ == "__main__":

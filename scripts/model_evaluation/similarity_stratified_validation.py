@@ -139,21 +139,79 @@ def calculate_metrics(y_true: np.ndarray, scores: np.ndarray, k: int = 20, thres
     return out
 
 
-def load_prediction_tables(chemprop_path: Path | None, baseline_path: Path | None) -> pd.DataFrame:
+def load_prediction_tables(
+    chemprop_path: Path | None,
+    baseline_path: Path | None,
+) -> pd.DataFrame:
     tables = []
+
     if chemprop_path is not None and chemprop_path.exists():
-        cp = pd.read_csv(chemprop_path)
-        cp = cp.rename(columns={"mean_score": "score"})
-        cp["model"] = "Chemprop_MPNN"
-        cp["score_type"] = "ensemble_mean"
-        tables.append(cp[["target", "model", "test_row_index", "smiles", "label", "pActivity", "score", "score_type"]])
+        chemprop = pd.read_csv(chemprop_path)
+        chemprop = chemprop.rename(
+            columns={"mean_score": "score"}
+        )
+        chemprop["model"] = "Chemprop_MPNN"
+        chemprop["score_type"] = "ensemble_mean"
+        chemprop["decision_threshold"] = 0.5
+
+        tables.append(
+            chemprop[
+                [
+                    "target",
+                    "model",
+                    "test_row_index",
+                    "smiles",
+                    "label",
+                    "pActivity",
+                    "score",
+                    "score_type",
+                    "decision_threshold",
+                ]
+            ]
+        )
+
     if baseline_path is not None and baseline_path.exists():
-        bp = pd.read_csv(baseline_path)
-        bp = bp.copy()
-        bp["score_type"] = "baseline_score"
-        tables.append(bp[["target", "model", "test_row_index", "smiles", "label", "pActivity", "score", "score_type"]])
+        baseline = pd.read_csv(baseline_path).copy()
+
+        if "score_type" not in baseline.columns:
+            baseline["score_type"] = "baseline_score"
+
+        if "decision_threshold" not in baseline.columns:
+            baseline["decision_threshold"] = np.where(
+                baseline["model"]
+                .astype(str)
+                .str.contains("LinearSVM"),
+                0.0,
+                0.5,
+            )
+
+        baseline["decision_threshold"] = pd.to_numeric(
+            baseline["decision_threshold"],
+            errors="raise",
+        )
+
+        tables.append(
+            baseline[
+                [
+                    "target",
+                    "model",
+                    "test_row_index",
+                    "smiles",
+                    "label",
+                    "pActivity",
+                    "score",
+                    "score_type",
+                    "decision_threshold",
+                ]
+            ]
+        )
+
     if not tables:
-        raise FileNotFoundError("No prediction tables found. Provide Chemprop and/or baseline prediction files.")
+        raise FileNotFoundError(
+            "No prediction tables found. "
+            "Provide Chemprop and/or baseline prediction files."
+        )
+
     return pd.concat(tables, ignore_index=True)
 
 
@@ -190,7 +248,30 @@ def main():
 
     metric_rows = []
     for (target, model, bin_label), sub in enriched.groupby(["target", "model", "similarity_bin"], dropna=False):
-        m = calculate_metrics(sub["label"].values, sub["score"].values, k=args.top_k)
+        threshold_values = (
+            pd.to_numeric(
+                sub["decision_threshold"],
+                errors="coerce",
+            )
+            .dropna()
+            .unique()
+        )
+
+        if len(threshold_values) != 1:
+            raise ValueError(
+                f"Expected one decision threshold for "
+                f"{target}/{model}/{bin_label}, "
+                f"found {threshold_values.tolist()}."
+            )
+
+        threshold = float(threshold_values[0])
+
+        m = calculate_metrics(
+            sub["label"].values,
+            sub["score"].values,
+            k=args.top_k,
+            threshold=threshold,
+        )
         m.update({"target": target, "model": model, "similarity_bin": bin_label})
         metric_rows.append(m)
     metrics = pd.DataFrame(metric_rows)

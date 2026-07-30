@@ -57,7 +57,7 @@ for MODE in train all; do
     --overlap-set "$MODE" \
     --outdir "$OUTDIR"
 
-  if [[ "${RETRAIN_BASELINES:-1}" == "1" && "$MODE" == "train" ]]; then
+  if [[ "${RETRAIN_BASELINES:-0}" == "1" && "$MODE" == "train" ]]; then
     echo "[external-overlap] Retraining fingerprint baseline models..."
     python scripts/model_training/train_baseline_models.py \
       --data-dir "$CHEMBL_DATA_DIR" \

@@ -58,7 +58,7 @@ def smiles_to_mol(smiles: str):
         return None
 
 
-def fingerprint_matrix(smiles: Iterable[str], generator, n_bits: int):
+def fingerprint_matrix(smiles: Iterable[str], radius: int, n_bits: int):
     arrays, invalid = [], []
     for i, smi in enumerate(smiles):
         mol = smiles_to_mol(smi)
@@ -66,7 +66,7 @@ def fingerprint_matrix(smiles: Iterable[str], generator, n_bits: int):
             invalid.append(i)
             arrays.append(np.zeros(n_bits, dtype=np.int8))
             continue
-        fp = AllChem.GetMorganFingerprintAsBitVect(mol, 2, nBits=n_bits)
+        fp = AllChem.GetMorganFingerprintAsBitVect(mol, radius, nBits=n_bits)
         arr = np.zeros(n_bits, dtype=np.int8)
         DataStructs.ConvertToNumpyArray(fp, arr)
         arrays.append(arr)
@@ -238,7 +238,6 @@ def main():
     targets = read_targets(args.targets_file)
     outdir = Path(args.outdir); outdir.mkdir(parents=True, exist_ok=True)
     models_dir = Path(args.models_dir); models_dir.mkdir(parents=True, exist_ok=True)
-    generator = None
     flav_fps, flav_names, flav_smiles = build_flavonoid_reference(Path(args.flavonoids), args.radius, args.n_bits)
 
     annotation_tables, metrics_rows, prediction_rows, summary_rows = [], [], [], []
@@ -272,8 +271,8 @@ def main():
             continue
 
         train_df, val_df = scaffold_train_val_split(pool, args.val_size, args.random_seed)
-        X_train, _ = fingerprint_matrix(train_df["smiles"], generator, args.n_bits)
-        X_holdout, _ = fingerprint_matrix(holdout["smiles"], generator, args.n_bits)
+        X_train, _ = fingerprint_matrix(train_df["smiles"], args.radius, args.n_bits)
+        X_holdout, _ = fingerprint_matrix(holdout["smiles"], args.radius, args.n_bits)
         y_train = train_df["label"].astype(int).values
         y_holdout = holdout["label"].astype(int).values
         model_defs = build_models(args.random_seed, args.rf_n_estimators)
