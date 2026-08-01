@@ -15,19 +15,20 @@ FILES = [
 
 def main():
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
         "--canonical-dir",
         default="results/figure_source_data",
     )
+
     parser.add_argument(
         "--reproduced-dir",
-        default="results/figure_source_data_reproduced",
+        default=(
+            "results/reproduction_check/"
+            "figure_source_data"
+        ),
     )
-    parser.add_argument(
-        "--atol",
-        type=float,
-        default=1e-12,
-    )
+
     args = parser.parse_args()
 
     canonical_dir = Path(args.canonical_dir)
@@ -46,24 +47,27 @@ def main():
         canonical = pd.read_csv(canonical_path)
         reproduced = pd.read_csv(reproduced_path)
 
+        if canonical.columns.tolist() != reproduced.columns.tolist():
+            raise AssertionError(
+                f"{filename}: columns differ."
+            )
+
         assert_frame_equal(
             canonical,
             reproduced,
             check_dtype=False,
-            check_exact=False,
-            rtol=0,
-            atol=args.atol,
+            check_exact=True,
         )
 
         print(
             f"PASS  {filename}: "
             f"{len(canonical)} rows × "
-            f"{len(canonical.columns)} columns"
+            f"{len(canonical.columns)} columns; exact"
         )
 
     print(
         "\nPASS: all reproduced Fig. 5 source tables "
-        "match the deposited canonical tables."
+        "exactly match the sole canonical source tables."
     )
 
 

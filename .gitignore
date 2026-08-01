@@ -8,3 +8,5 @@ __pycache__/
 chemprop_temp/
 *_tmp/
 *_temp/
+results/reproduction_check/
+results/fresh_benchmark_check/

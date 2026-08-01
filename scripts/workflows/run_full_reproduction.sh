@@ -11,6 +11,14 @@ fi
 DEVICE="${DEVICE:-cpu}"
 WORK_ROOT="${WORK_ROOT:-results/reproduction_check}"
 
+# Deterministic execution for the canonical benchmark.
+export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-1}"
+export VECLIB_MAXIMUM_THREADS="${VECLIB_MAXIMUM_THREADS:-1}"
+
 CURATION_ROOT="$WORK_ROOT/curation"
 DATA_DIR="$CURATION_ROOT/target_datasets"
 MODEL_EVAL_DIR="$WORK_ROOT/model_evaluation"
@@ -36,7 +44,7 @@ mkdir -p \
   "$EXTERNAL_DIR" \
   "$FIG5_DIR"
 
-echo "[1/10] Reconstructing the 11 ChEMBL target datasets..."
+echo "[1/11] Reconstructing the 11 ChEMBL target datasets..."
 python scripts/data_curation/reproduce_chembl_target_datasets.py \
   --processed-csv \
     data/raw/chembl/chembl35_11target_activity_extracted_prestandardized.csv \
@@ -46,13 +54,13 @@ python scripts/data_curation/reproduce_chembl_target_datasets.py \
   --activity-types IC50,EC50,Ki,Kd,Km \
   --smiles-dedup-rule original_keep_first
 
-echo "[2/10] Auditing the reconstructed target datasets..."
+echo "[2/11] Auditing the reconstructed target datasets..."
 python scripts/data_curation/make_dataset_audit.py \
   --datasets "$DATA_DIR" \
   --targets config/manuscript_targets.csv \
   --output "$MODEL_EVAL_DIR/dataset_audit_11_targets.csv"
 
-echo "[3/10] Running deposited-checkpoint inference..."
+echo "[3/11] Running deposited-checkpoint inference..."
 python scripts/model_evaluation/predict_flavonoid_library.py \
   --input data/inference/flavonoid_library_1146_smiles.csv \
   --models models/chemprop \
@@ -71,12 +79,12 @@ python scripts/model_evaluation/build_prioritisation_table.py \
   --output \
     "$PRIORITISATION_DIR/flavonoid_library_1146_prioritisation_table.csv"
 
-echo "[4/10] Verifying inference, AD and prioritisation..."
+echo "[4/11] Verifying inference, AD and prioritisation..."
 python scripts/reproducibility/verify_downstream_outputs.py \
   --canonical-root results \
   --reproduced-root "$WORK_ROOT"
 
-echo "[5/10] Reproducing the fingerprint baselines..."
+echo "[5/11] Reproducing the fingerprint baselines..."
 python scripts/model_training/train_baseline_models.py \
   --data-dir "$DATA_DIR" \
   --targets-file config/manuscript_targets.txt \
@@ -101,9 +109,9 @@ python scripts/model_evaluation/verify_fig5b_baseline.py \
     "$BASELINE_RESULTS/baseline_model_metrics_11_targets.csv" \
   --fig5b \
     results/figure_source_data/fig5b_class_balance_benchmark.csv \
-  --continuous-tolerance 5e-4
+  --continuous-tolerance 0
 
-echo "[6/10] Reproducing the generalisation analyses..."
+echo "[6/11] Reproducing the generalisation analyses..."
 python scripts/model_evaluation/generate_chemprop_test_predictions.py \
   --data-dir "$DATA_DIR" \
   --models-dir models/chemprop \
@@ -139,7 +147,26 @@ python scripts/model_evaluation/flavonoid_like_holdout_validation.py \
   --top-k 20 \
   --save-models
 
-echo "[7/10] Reproducing external overlap analyses..."
+echo "[7/11] Building the fresh 11-target model benchmark..."
+python scripts/model_evaluation/build_reproduced_model_benchmark.py \
+  --chemprop-predictions \
+    "$GENERALISATION_DIR/chemprop_test_predictions_11_targets.csv" \
+  --baseline-metrics \
+    "$BASELINE_RESULTS/baseline_model_metrics_11_targets.csv" \
+  --targets-file config/manuscript_targets.txt \
+  --output \
+    "$MODEL_EVAL_DIR/model_benchmark_11_targets.csv" \
+  --top-k 20 \
+  --bootstrap-iterations 100 \
+  --bootstrap-seed 0
+
+python scripts/model_evaluation/verify_reproduced_model_benchmark.py \
+  --reference \
+    results/model_evaluation/model_benchmark_11_targets.csv \
+  --reproduced \
+    "$MODEL_EVAL_DIR/model_benchmark_11_targets.csv"
+
+echo "[8/11] Reproducing external overlap analyses..."
 for MODE in train all; do
   if [[ "$MODE" == "train" ]]; then
     OUTDIR="$EXTERNAL_DIR/train_overlap_removed"
@@ -177,10 +204,10 @@ python scripts/external_validation/summarise_external_overlap_sensitivity.py \
   --all-dir "$EXTERNAL_DIR/all_chembl_overlap_removed" \
   --outdir "$EXTERNAL_DIR/overlap_sensitivity"
 
-echo "[8/10] Building Fig. 5 source tables from analysis results..."
+echo "[9/11] Building Fig. 5 source tables from the fresh results..."
 python scripts/figure_generation/build_fig5_source_tables.py \
   --benchmark \
-    results/model_evaluation/model_benchmark_11_targets.csv \
+    "$MODEL_EVAL_DIR/model_benchmark_11_targets.csv" \
   --similarity \
     "$GENERALISATION_DIR/similarity_stratified_metrics_chemprop_only.csv" \
   --external-metrics \
@@ -192,13 +219,12 @@ python scripts/figure_generation/build_fig5_source_tables.py \
   --annotations config/fig5_nomination_annotations.csv \
   --outdir "$FIG5_DIR"
 
-echo "[9/10] Verifying Fig. 5 source tables..."
+echo "[10/11] Verifying Fig. 5 source tables..."
 python scripts/figure_generation/verify_fig5_source_tables.py \
   --canonical-dir results/figure_source_data \
-  --reproduced-dir "$FIG5_DIR" \
-  --atol 1e-12
+  --reproduced-dir "$FIG5_DIR"
 
-echo "[10/10] Exporting the reproduced Fig. 5 source workbook..."
+echo "[11/11] Exporting the reproduced Fig. 5 source workbook..."
 python scripts/figure_generation/make_fig5_source_data.py \
   --source-dir "$FIG5_DIR" \
   --output \
@@ -206,8 +232,9 @@ python scripts/figure_generation/make_fig5_source_data.py \
 
 echo
 echo "PASS: the reconstructed target datasets were used for downstream"
-echo "checkpoint inference, baseline verification, generalisation analyses,"
-echo "external overlap analyses and Fig. 5 source-table reconstruction."
+echo "checkpoint inference, fresh benchmark generation, baseline verification,"
+echo "generalisation analyses, external overlap analyses and Fig. 5 source-table"
+echo "reconstruction from the fresh run."
 echo
 echo "Outputs are isolated under:"
 echo "  $WORK_ROOT"
