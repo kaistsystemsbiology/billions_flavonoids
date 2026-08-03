@@ -13,19 +13,21 @@ cd billions_flavonoids
 
 ### Create and activate the environment
 
-CPU:
+CPU — exact canonical reproduction environment:
 
 ```bash
-bash scripts/environment/setup_environment.sh --cpu
+bash scripts/environment/setup_environment.sh --cpu --force
 conda activate flavonoid-ai
 ```
 
-GPU:
+GPU — optional checkpoint inference environment:
 
 ```bash
-bash scripts/environment/setup_environment.sh --gpu
+bash scripts/environment/setup_environment.sh --gpu --force
 conda activate flavonoid-ai-gpu
 ```
+
+The exact numerical reproduction workflow is verified in the locked CPU environment. The GPU environment is provided for optional accelerated checkpoint inference.
 
 ## Example
 

@@ -134,35 +134,70 @@ def build_fig5c(similarity):
     )
 
     rows = []
+
     for bin_name in SIMILARITY_ORDER:
         subset = similarity[
             similarity["normalised_bin"].eq(bin_name)
-        ]
+        ].copy()
 
         if subset.empty:
             raise ValueError(
                 f"No Chemprop rows for similarity bin {bin_name}"
             )
 
+        normalized_auprc = pd.to_numeric(
+            subset["normalized_auprc"],
+            errors="coerce",
+        )
+
+        auroc = pd.to_numeric(
+            subset["auroc"],
+            errors="coerce",
+        )
+
+        evaluable_mask = (
+            np.isfinite(normalized_auprc)
+            & np.isfinite(auroc)
+        )
+
+        evaluable = subset.loc[evaluable_mask].copy()
+
+        if evaluable.empty:
+            raise ValueError(
+                f"No evaluable target rows for {bin_name}"
+            )
+
+        total_targets = int(
+            subset["target"].nunique()
+        )
+
+        evaluable_targets = int(
+            evaluable["target"].nunique()
+        )
+
         rows.append(
             {
                 "Similarity bin":
                     SIMILARITY_DISPLAY[bin_name],
-                "Total n across targets":
+                "Total n":
                     int(subset["n"].sum()),
+                "Evaluable n":
+                    int(evaluable["n"].sum()),
+                "Evaluable targets":
+                    evaluable_targets,
+                "Targets with undefined metrics":
+                    total_targets - evaluable_targets,
                 "Median normalized AUPRC":
                     float(
-                        pd.to_numeric(
-                            subset["normalized_auprc"],
-                            errors="coerce",
-                        ).median()
+                        normalized_auprc[
+                            evaluable_mask
+                        ].median()
                     ),
                 "Median AUROC":
                     float(
-                        pd.to_numeric(
-                            subset["auroc"],
-                            errors="coerce",
-                        ).median()
+                        auroc[
+                            evaluable_mask
+                        ].median()
                     ),
             }
         )

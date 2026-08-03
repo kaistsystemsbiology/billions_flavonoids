@@ -8,7 +8,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill
 
 SOURCE_TABLES = [
     ("Fig. 5b", "fig5b_class_balance_benchmark.csv", 11, 11),
-    ("Fig. 5c", "fig5c_similarity_stratified.csv", 4, 4),
+    ("Fig. 5c", "fig5c_similarity_stratified.csv", 4, 7),
     ("Fig. 5d", "fig5d_bindingdb_external_validation.csv", 10, 11),
     ("Fig. 5e", "fig5e_nomination_tiers.csv", 5, 16),
 ]

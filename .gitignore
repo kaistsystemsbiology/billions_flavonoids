@@ -10,3 +10,4 @@ chemprop_temp/
 *_temp/
 results/reproduction_check/
 results/fresh_benchmark_check/
+results/curation/reproduced_target_datasets/

@@ -1,6 +1,6 @@
 Compound,Target,Rank,Mean score,Ensemble SD,Max Tanimoto to training set,Similarity bin,Exact training match,Strict AUROC,Strict normalized AUPRC,Delta normalized AUPRC,Support tier,Strict external support,Biochemical assay selected,Experimentally tested,Boundary case
 "4′,7-dimethoxyisoflavone",MAOB,1,0.937,0.017,0.591,0.50–0.70,False,0.871,0.639,-0.003,1,True,True,True,False
-7-methyldihydroflavonol,AChE,1,0.856,0.121,0.347,0.30–0.50,False,0.863,0.579,-0.066,1,True,True,True,False
+7-methoxydihydroflavonol,AChE,1,0.856,0.121,0.347,0.30–0.50,False,0.863,0.579,-0.066,1,True,True,True,False
 "7,3′-dimethylorobol",AR,2,0.915,0.067,0.321,0.30–0.50,False,0.877,0.78,-0.038,2,True,False,False,False
 Rhynchosin,EGFR,2,0.972,0.022,0.289,<0.30,False,0.718,0.495,-0.042,2,True,False,False,False
 "4′,7-dimethoxyflavonol",COX2,2,0.778,0.025,0.38,0.30–0.50,False,0.537,0.06,-0.259,3,False,False,False,True

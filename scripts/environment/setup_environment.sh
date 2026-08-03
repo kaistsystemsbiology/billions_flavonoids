@@ -40,18 +40,24 @@ done
 if [[ "$MODE" == "cpu" ]]; then
   ENV_FILE="envs/environment_cpu.yml"
   ENV_NAME="${ENV_NAME:-flavonoid-ai}"
-  TORCH_INSTALL=("torch==1.13.1+cpu" "-f" "https://download.pytorch.org/whl/cpu/torch_stable.html")
-  TORCH_FALLBACK=("torch==1.13.1")
-  REQ_FILE="envs/requirements_cpu.txt"
+  LOCKED_ENV=1
+  REQ_FILE=""
 else
   ENV_FILE="envs/environment_gpu.yml"
   ENV_NAME="${ENV_NAME:-flavonoid-ai-gpu}"
+  LOCKED_ENV=0
   TORCH_INSTALL=("torch==1.13.1+cu117" "--extra-index-url" "https://download.pytorch.org/whl/cu117")
   TORCH_FALLBACK=("torch==1.13.1")
   REQ_FILE="envs/requirements_gpu.txt"
 fi
 
-for required_file in "$ENV_FILE" "$REQ_FILE"; do
+REQUIRED_FILES=("$ENV_FILE")
+
+if [[ "$LOCKED_ENV" != "1" ]]; then
+  REQUIRED_FILES+=("$REQ_FILE")
+fi
+
+for required_file in "${REQUIRED_FILES[@]}"; do
   [[ -f "$required_file" ]] || {
     echo "Missing required file: $required_file" >&2
     exit 1
@@ -84,16 +90,20 @@ create_env
 CONDA_ENV_PREFIX="$(conda run -n "$ENV_NAME" python -c 'import sys; print(sys.prefix)')"
 export LD_LIBRARY_PATH="${CONDA_ENV_PREFIX}/lib:${LD_LIBRARY_PATH:-}"
 
-conda run -n "$ENV_NAME" python -m pip install --upgrade "pip<25"
+if [[ "$LOCKED_ENV" == "1" ]]; then
+  echo "Using the exact locked CPU environment from $ENV_FILE."
+else
+  conda run -n "$ENV_NAME" python -m pip install --upgrade "pip<25"
 
-echo "Installing PyTorch for $MODE..."
-if ! conda run -n "$ENV_NAME" python -m pip install "${TORCH_INSTALL[@]}"; then
-  echo "Preferred PyTorch install failed; trying torch==1.13.1 from PyPI."
-  conda run -n "$ENV_NAME" python -m pip install "${TORCH_FALLBACK[@]}"
+  echo "Installing PyTorch for $MODE..."
+  if ! conda run -n "$ENV_NAME" python -m pip install "${TORCH_INSTALL[@]}"; then
+    echo "Preferred PyTorch install failed; trying torch==1.13.1 from PyPI."
+    conda run -n "$ENV_NAME" python -m pip install "${TORCH_FALLBACK[@]}"
+  fi
+
+  echo "Installing Chemprop and Python requirements..."
+  conda run -n "$ENV_NAME" python -m pip install -r "$REQ_FILE"
 fi
-
-echo "Installing Chemprop and Python requirements..."
-conda run -n "$ENV_NAME" python -m pip install -r "$REQ_FILE"
 
 if [[ ! -x "$CONDA_ENV_PREFIX/bin/chemprop_predict" ]]; then
   echo "chemprop_predict was not installed correctly." >&2
