@@ -29,18 +29,16 @@ conda activate flavonoid-ai-gpu
 
 The exact numerical reproduction workflow is verified in the locked CPU environment. The GPU environment is provided for optional accelerated checkpoint inference.
 
-## Example
-
-### Reproduce checkpoint based inference and downstream analyses
+## Full reproduction
 
 ```bash
 bash scripts/workflows/run_full_reproduction.sh
 ```
 
-### Run additional validation analyses
+This single workflow reconstructs the deposited target datasets, runs checkpoint-based Chemprop inference, retrains and verifies the fingerprint baselines, performs the generalisation and external-overlap analyses, and rebuilds and verifies the numerical source tables for Fig. 5b–e.
 
-```bash
-bash scripts/workflows/run_generalisation_validation.sh
-DEVICE=cpu bash scripts/workflows/run_external_validation.sh
-DEVICE=cpu bash scripts/workflows/run_external_overlap_sensitivity.sh
+All reproduced outputs are written under:
+
+```text
+results/reproduction_check/
 ```
